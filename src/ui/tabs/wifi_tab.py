@@ -231,6 +231,7 @@ class WiFiTab(Gtk.Box):
         networks_frame.set_shadow_type(Gtk.ShadowType.IN)
         self.networks_box = Gtk.ListBox()
         self.networks_box.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.networks_box.get_style_context().add_class("wifi-network-list")
         networks_frame.add(self.networks_box)
         content_box.pack_start(networks_frame, True, True, 0)
 

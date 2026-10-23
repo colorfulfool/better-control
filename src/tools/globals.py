@@ -49,6 +49,13 @@ def get_wifi_css():
             border-top-left-radius: 0px;
             padding: 10px;
         }
+        /* The global provider blanks listbox selections; restore a visible
+           blue selection for the WiFi list, matching the active power
+           profile button. */
+        .wifi-network-list row:selected {
+            background-color: @theme_selected_bg_color;
+            color: @theme_selected_fg_color;
+        }
     """)
     
     Gtk.StyleContext.add_provider_for_screen(
