@@ -890,14 +890,6 @@ class PowerTab(Gtk.Box):
         # Apply CSS class
         button.get_style_context().add_class("power-button")
 
-        # Add custom background color
-        button_style = f".power-button {{ background-color: {color}; }}"
-        css_provider = Gtk.CssProvider()
-        css_provider.load_from_data(button_style.encode())
-        button.get_style_context().add_provider(
-            css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-        )
-
         # Set up button contents
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         content_box.set_halign(Gtk.Align.CENTER)
