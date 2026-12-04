@@ -6,6 +6,14 @@ from typing import Any
 import gi  # type: ignore
 import sys
 from setproctitle import setproctitle
+
+# Set the process title immediately (before the slow gi/GTK imports and
+# window creation below): toggle-better-control finds a running instance
+# with `pgrep -x better-control`, and without this the title is only set
+# after the main window is built — so a second bar click during cold start
+# misses the starting instance and launches a duplicate window.
+setproctitle("better-control")
+
 import signal
 from utils.arg_parser import ArgParse
 from utils.logger import LogLevel, Logger
@@ -15,13 +23,42 @@ from utils.translations import get_translations
 # Initialize GTK before imports
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gtk, GLib  # type: ignore
+from gi.repository import Gtk, GLib, Gio  # type: ignore
 
 from ui.main_window import BetterControl
 from utils.dependencies import check_all_dependencies
 from tools.bluetooth import restore_last_sink
 from tools.hyprland import set_better_control_floating_rule
 from ui.css.animations import load_animations_css
+
+
+# GTK3 reads gtk-application-prefer-dark-theme from settings.ini only at
+# startup, so a long-running instance stayed dark after a switch to light
+# (or light after a switch to dark). Follow the desktop color-scheme live.
+_interface_settings = None
+
+
+def follow_color_scheme():
+    global _interface_settings
+    if _interface_settings is not None:
+        return
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup("org.gnome.desktop.interface", True) is None:
+        return
+    _interface_settings = Gio.Settings.new("org.gnome.desktop.interface")
+    if not _interface_settings.props.settings_schema.has_key("color-scheme"):
+        _interface_settings = None
+        return
+
+    def sync(*_):
+        gtk_settings = Gtk.Settings.get_default()
+        if gtk_settings is not None:
+            gtk_settings.props.gtk_application_prefer_dark_theme = (
+                _interface_settings.get_string("color-scheme") == "prefer-dark"
+            )
+
+    _interface_settings.connect("changed::color-scheme", sync)
+    sync()
 
 
 def signal_handler(sig, frame):
@@ -43,6 +80,7 @@ def main():
     if not Gtk.init_check()[0]:
         sys.stderr.write("Failed to initialize GTK\n")
         sys.exit(1)
+    follow_color_scheme()
 
     # Initialize environment
     os.environ['PYTHONUNBUFFERED'] = '1'
@@ -365,6 +403,7 @@ def initialize_and_start():
     if not Gtk.init_check()[0]:
         sys.stderr.write("Failed to initialize GTK\n")
         sys.exit(1)
+    follow_color_scheme()
 
     apply_environment_variables()
 
