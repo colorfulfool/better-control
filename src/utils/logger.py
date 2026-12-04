@@ -187,11 +187,11 @@ class Logger:
         if self.__log_file_name != "":
             self.__log_to_file(fmt)
             print(fmt, file=stderr)
-        elif log_level == LogLevel.Warn and self.__log_level < 3:
+        elif log_level == LogLevel.Warn and self.__log_level >= 1:
             print(fmt, file=stdout)
-        elif log_level == LogLevel.Info and self.__log_level < 2:
+        elif log_level == LogLevel.Info and self.__log_level >= 2:
             print(fmt, file=stdout)
-        elif log_level == LogLevel.Debug and self.__log_level < 1:
+        elif log_level == LogLevel.Debug and self.__log_level >= 3:
             print(fmt, file=stdout)
 
     def get_last_log_msg(self) -> str:
