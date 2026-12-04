@@ -1179,7 +1179,7 @@ class BetterControl(Gtk.Window):
         # churn after resume/replug must not hide a freshly shown window.
         # NOTE: _had_focus stays True here so a later genuine focus-out
         # still dismisses the window once the grace has expired.
-        if time.monotonic() - max(self._last_present, self._last_mapped, self._last_focus_in) < 2.0:
+        if time.monotonic() - max(self._last_present, self._last_mapped, self._last_focus_in) < 1.0:
             return False
         self._had_focus = False
         for top in Gtk.Window.list_toplevels():
